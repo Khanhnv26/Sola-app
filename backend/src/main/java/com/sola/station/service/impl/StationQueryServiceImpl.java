@@ -8,7 +8,6 @@ import com.sola.station.dto.response.AmbientLayerResponse;
 import com.sola.station.dto.response.AmbientSoundResponse;
 import com.sola.station.dto.response.StationDetailResponse;
 import com.sola.station.dto.response.StationSummaryResponse;
-import com.sola.station.entity.AmbientSound;
 import com.sola.station.entity.MoodStation;
 import com.sola.station.entity.StationAmbientLayer;
 import com.sola.station.entity.StationSource;
@@ -39,8 +38,6 @@ public class StationQueryServiceImpl implements StationQueryService {
     private final MoodStationRepository moodStationRepository;
     private final StationSourceRepository stationSourceRepository;
     private final StationAmbientLayerRepository stationAmbientLayerRepository;
-
-
 
     @Override
     public List<AmbientSoundResponse> listActiveAmbientSounds() {
@@ -170,7 +167,7 @@ public class StationQueryServiceImpl implements StationQueryService {
         if (DIRECT_TAGS.contains(normalized)) {
             return Set.of(normalized);
         }
-        throw new AppException(ErrorCode.VALIDATION_ERROR, "Danh mục lọc không hợp lệ: " + category);
+        throw new AppException(ErrorCode.VALIDATION_ERROR, "Invalid category filter: " + category);
     }
 
     private Specification<MoodStation> buildDiscoverSpec(Set<String> tags, String q) {

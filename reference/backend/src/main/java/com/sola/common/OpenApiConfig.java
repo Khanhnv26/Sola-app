@@ -14,6 +14,6 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("Sola API (Reference)")
                         .version("v1")
-                        .description("Bộ API đối soát Chặng 0–1: các endpoint công khai cho Phòng nghe & Khám phá."));
+                        .description("Reference REST API for Sola (Stage 0-1: public endpoints for Studio & Discover)."));
     }
 }

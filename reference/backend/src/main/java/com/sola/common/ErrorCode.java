@@ -9,10 +9,10 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
     SUCCESS(HttpStatus.OK, "OK"),
-    VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Dữ liệu đầu vào không hợp lệ."),
-    NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên yêu cầu."),
-    STATION_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy kênh nghe hoặc kênh đã bị ẩn."),
-    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.");
+    VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Invalid request parameters."),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found."),
+    STATION_NOT_FOUND(HttpStatus.NOT_FOUND, "Station not found or is currently hidden."),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error. Please try again later.");
 
     private final HttpStatus httpStatus;
     private final String defaultMessage;

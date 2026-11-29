@@ -46,7 +46,7 @@ class PublicStationControllerTest {
         );
         when(stationQueryService.listFeaturedStations()).thenReturn(List.of(sample));
 
-        mockMvc.perform(get("/api/v1/public/stations/featured"))
+        mockMvc.perform(get("/api/public/stations/featured"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.code").value("SUCCESS"))
@@ -58,7 +58,7 @@ class PublicStationControllerTest {
         when(stationQueryService.getPublicStationBySlug("khong-ton-tai"))
                 .thenThrow(new AppException(ErrorCode.STATION_NOT_FOUND));
 
-        mockMvc.perform(get("/api/v1/public/stations/khong-ton-tai"))
+        mockMvc.perform(get("/api/public/stations/khong-ton-tai"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.code").value("STATION_NOT_FOUND"));
@@ -66,7 +66,7 @@ class PublicStationControllerTest {
 
     @Test
     void discoverStations_sizeTooLargeReturns400AndValidationError() throws Exception {
-        mockMvc.perform(get("/api/v1/public/stations/discover").param("size", "500"))
+        mockMvc.perform(get("/api/public/stations/discover").param("size", "500"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));

@@ -27,7 +27,7 @@ public class PublicStationController {
         return ApiResponse.success(stationQueryService.listActiveAmbientSounds());
     }
 
-    @GetMapping("/featured")
+    @GetMapping("/stations/featured")
     public ApiResponse<List<StationSummaryResponse>> listFeaturedStations() {
         return ApiResponse.success(stationQueryService.listFeaturedStations());
     }

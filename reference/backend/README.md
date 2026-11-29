@@ -40,66 +40,66 @@
 
 1. **Danh sách âm thanh nền đang bật (chỉ trả 3 mục, không có `FIREPLACE`):**
    ```powershell
-   curl.exe -s http://localhost:8081/api/v1/public/ambient-sounds
+   curl.exe -s http://localhost:8081/api/public/ambient-sounds
    ```
    -> HTTP `200`, `code = "SUCCESS"`, `data` có 3 phần tử (`CAFE`, `DRONE`, `RAIN`).
 
 2. **Kênh tuyển chọn nổi bật:**
    ```powershell
-   curl.exe -s http://localhost:8081/api/v1/public/stations/featured
+   curl.exe -s http://localhost:8081/api/public/stations/featured
    ```
    -> HTTP `200`, `data` có 4 kênh (`Solar Morning`, `Golden Rain`, `Bright Study`, `Sớm Mai Acoustic`).
 
 3. **Khám phá toàn bộ kênh công khai:**
    ```powershell
-   curl.exe -s "http://localhost:8081/api/v1/public/stations/discover"
+   curl.exe -s "http://localhost:8081/api/public/stations/discover"
    ```
    -> HTTP `200`, `data.totalElements = 6`.
 
 4. **Lọc theo nhóm `FOCUS` (gồm `DEEP_WORK` và `CODING`):**
    ```powershell
-   curl.exe -s "http://localhost:8081/api/v1/public/stations/discover?category=FOCUS"
+   curl.exe -s "http://localhost:8081/api/public/stations/discover?category=FOCUS"
    ```
    -> HTTP `200`, `data.totalElements = 2` (`Golden Rain`, `Late Night Sprint`).
 
 5. **Tìm kiếm theo từ khóa `q`:**
    ```powershell
-   curl.exe -s "http://localhost:8081/api/v1/public/stations/discover?q=golden"
+   curl.exe -s "http://localhost:8081/api/public/stations/discover?q=golden"
    ```
    -> HTTP `200`, `data.totalElements = 1` (`Golden Rain`).
 
 6. **Kiểm tra lỗi `category` không hợp lệ:**
    ```powershell
-   curl.exe -i -s "http://localhost:8081/api/v1/public/stations/discover?category=abc"
+   curl.exe -i -s "http://localhost:8081/api/public/stations/discover?category=abc"
    ```
    -> HTTP `400`, `code = "VALIDATION_ERROR"`.
 
 7. **Kiểm tra giới hạn `size` tối đa 50:**
    ```powershell
-   curl.exe -i -s "http://localhost:8081/api/v1/public/stations/discover?size=500"
+   curl.exe -i -s "http://localhost:8081/api/public/stations/discover?size=500"
    ```
    -> HTTP `400`, `code = "VALIDATION_ERROR"`.
 
 8. **Chi tiết một kênh theo `slug`:**
    ```powershell
-   curl.exe -s "http://localhost:8081/api/v1/public/stations/solar-morning"
+   curl.exe -s "http://localhost:8081/api/public/stations/solar-morning"
    ```
    -> HTTP `200`, `sources` có 1 nguồn (`Chillhop FM`), `ambientLayers` có 3 lớp (`RAIN 40%`, `CAFE 18%`, `DRONE 26%`).
 
 9. **Kênh không tồn tại:**
    ```powershell
-   curl.exe -i -s "http://localhost:8081/api/v1/public/stations/khong-ton-tai"
+   curl.exe -i -s "http://localhost:8081/api/public/stations/khong-ton-tai"
    ```
    -> HTTP `404`, `code = "STATION_NOT_FOUND"`.
 
 10. **Danh sách tập Podcast công khai (không lộ tập từ nguồn `USER_PRIVATE`):**
     ```powershell
-    curl.exe -s "http://localhost:8081/api/v1/public/episodes"
+    curl.exe -s "http://localhost:8081/api/public/episodes"
     ```
     -> HTTP `200`, `data.totalElements = 4` (không chứa *"Ghi chú riêng tuần 47"*).
 
 11. **Tìm tập Podcast theo tên show hoặc tiêu đề:**
     ```powershell
-    curl.exe -s "http://localhost:8081/api/v1/public/episodes?q=present"
+    curl.exe -s "http://localhost:8081/api/public/episodes?q=present"
     ```
     -> HTTP `200`, `data.totalElements = 2`.

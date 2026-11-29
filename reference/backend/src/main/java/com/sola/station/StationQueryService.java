@@ -102,7 +102,7 @@ public class StationQueryService {
         if (DIRECT_TAGS.contains(normalized)) {
             return Set.of(normalized);
         }
-        throw new AppException(ErrorCode.VALIDATION_ERROR, "Danh mục lọc không hợp lệ: " + category);
+        throw new AppException(ErrorCode.VALIDATION_ERROR, "Invalid category filter: " + category);
     }
 
     private Specification<MoodStation> buildDiscoverSpec(Set<String> tags, String q) {

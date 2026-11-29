@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Validated
 @RestController
-@RequestMapping("/api/v1/public/episodes")
+@RequestMapping("/api/public/episodes")
 @RequiredArgsConstructor
 public class PublicEpisodeController {
 

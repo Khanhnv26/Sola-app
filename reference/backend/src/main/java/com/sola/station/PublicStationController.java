@@ -16,7 +16,7 @@ import java.util.List;
 
 @Validated
 @RestController
-@RequestMapping("/api/v1/public")
+@RequestMapping("/api/public")
 @RequiredArgsConstructor
 public class PublicStationController {
 

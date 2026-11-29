@@ -123,10 +123,10 @@ sequenceDiagram
     Guest->>UI: Nghe Podcast, chỉnh âm nền, đếm giờ tập trung
     UI->>LS: Lưu ambientMix, episodeProgress, pendingSessions
     Guest->>UI: Đăng nhập hoặc Đăng ký tại /login
-    UI->>API: POST /api/v1/auth/login (hoặc /register)
+    UI->>API: POST /api/auth/login (hoặc /register)
     API-->>UI: accessToken + refreshToken + user(role)
     UI->>LS: Đọc episodeProgress & pendingSessions
-    UI->>API: POST /api/v1/user/playback/sync-guest
+    UI->>API: POST /api/user/playback/sync-guest
     API->>DB: Gộp thông minh (giữ vị trí nghe mới hơn, chống trùng phiên nghe)
     DB-->>API: Kết quả đã đồng bộ
     API-->>UI: HTTP 200 ApiResponse
@@ -327,48 +327,48 @@ CREATE INDEX idx_sessions_user_started ON listening_sessions(user_id, started_at
 }
 ```
 
-### 7.1. Xác thực & Tài khoản (`/api/v1/auth`)
+### 7.1. Xác thực & Tài khoản (`/api/auth`)
 | Method | Endpoint | Quyền | Mô tả |
 | :--- | :--- | :---: | :--- |
-| `POST` | `/api/v1/auth/register` | Public | Đăng ký tài khoản `USER` (`email`, `password`, `displayName`). |
-| `POST` | `/api/v1/auth/login` | Public | Đăng nhập, trả về `accessToken`, `refreshToken`, `user { id, email, displayName, role }`. |
-| `POST` | `/api/v1/auth/refresh` | Public | Đổi `refreshToken` lấy cặp token mới (Token Rotation). |
-| `POST` | `/api/v1/auth/logout` | JWT | Thu hồi `refreshToken` hiện tại. |
-| `GET` | `/api/v1/auth/me` | JWT | Lấy thông tin tài khoản hiện tại. |
+| `POST` | `/api/auth/register` | Public | Đăng ký tài khoản `USER` (`email`, `password`, `displayName`). |
+| `POST` | `/api/auth/login` | Public | Đăng nhập, trả về `accessToken`, `refreshToken`, `user { id, email, displayName, role }`. |
+| `POST` | `/api/auth/refresh` | Public | Đổi `refreshToken` lấy cặp token mới (Token Rotation). |
+| `POST` | `/api/auth/logout` | JWT | Thu hồi `refreshToken` hiện tại. |
+| `GET` | `/api/auth/me` | JWT | Lấy thông tin tài khoản hiện tại. |
 
-### 7.2. Kênh Công khai & Phòng nghe Khách (`/api/v1/public`)
+### 7.2. Kênh Công khai & Phòng nghe Khách (`/api/public`)
 | Method | Endpoint | Quyền | Mô tả |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/v1/public/stations/featured` | Public | Danh sách kênh tuyển chọn cho trang chủ `/` và Phòng nghe của Khách. |
-| `GET` | `/api/v1/public/stations/discover?category=&q=&page=0&size=12` | Public | Tìm kiếm & lọc danh sách kênh công khai (`is_public = true AND is_hidden_by_admin = false`). |
-| `GET` | `/api/v1/public/stations/{slug}` | Public | Chi tiết 1 kênh kèm nguồn phát và cấu hình âm thanh nền. |
-| `GET` | `/api/v1/public/ambient-sounds` | Public | Danh sách các lớp âm thanh nền mặc định. |
-| `GET` | `/api/v1/public/episodes?q=&page=0&size=20` | Public | Tìm kiếm và lấy danh sách tập Podcast công khai cho trang `/discover` & `/studio`. |
+| `GET` | `/api/public/stations/featured` | Public | Danh sách kênh tuyển chọn cho trang chủ `/` và Phòng nghe của Khách. |
+| `GET` | `/api/public/stations/discover?category=&q=&page=0&size=12` | Public | Tìm kiếm & lọc danh sách kênh công khai (`is_public = true AND is_hidden_by_admin = false`). |
+| `GET` | `/api/public/stations/{slug}` | Public | Chi tiết 1 kênh kèm nguồn phát và cấu hình âm thanh nền. |
+| `GET` | `/api/public/ambient-sounds` | Public | Danh sách các lớp âm thanh nền mặc định. |
+| `GET` | `/api/public/episodes?q=&page=0&size=20` | Public | Tìm kiếm và lấy danh sách tập Podcast công khai cho trang `/discover` & `/studio`. |
 
-### 7.3. Góc Cá nhân & Đồng bộ Nghe (`/api/v1/user`) - Yêu cầu JWT (`USER` / `ADMIN`)
+### 7.3. Góc Cá nhân & Đồng bộ Nghe (`/api/user`) - Yêu cầu JWT (`USER` / `ADMIN`)
 | Method | Endpoint | Mô tả |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/user/dashboard/overview?days=7` | Tổng phút tuần này, chuỗi ngày liên tục, biểu đồ 7 ngày và số tập đang nghe dở. |
-| `GET` / `POST` | `/api/v1/user/stations` | Lấy danh sách hoặc tạo mới Kênh riêng của thành viên. |
-| `PUT` / `DELETE` | `/api/v1/user/stations/{id}` | Cập nhật hoặc xóa Kênh riêng (chặn bật công khai nếu kênh dùng nguồn riêng tư). |
-| `GET` / `POST` | `/api/v1/user/sources` | Xem hoặc thêm link đài/podcast riêng tư (qua bộ lọc an toàn chống IP nội bộ, có giới hạn tần suất). |
-| `DELETE` | `/api/v1/user/sources/{id}` | Xóa nguồn riêng tư của thành viên. |
-| `PUT` | `/api/v1/user/playback/progress` | Lưu vị trí giây đang nghe dở của tập Podcast. |
-| `GET` | `/api/v1/user/playback/in-progress` | Lấy các tập đang nghe dở. |
-| `POST` | `/api/v1/user/playback/sync-guest` | Gộp dữ liệu nghe thử từ `localStorage` lên tài khoản sau khi đăng nhập. |
-| `POST` | `/api/v1/user/sessions` | Ghi nhận phiên nghe / phiên tập trung hoàn thành. |
-| `GET` / `PUT` | `/api/v1/user/queue` | Xem và sắp xếp danh sách chờ phát Podcast. |
+| `GET` | `/api/user/dashboard/overview?days=7` | Tổng phút tuần này, chuỗi ngày liên tục, biểu đồ 7 ngày và số tập đang nghe dở. |
+| `GET` / `POST` | `/api/user/stations` | Lấy danh sách hoặc tạo mới Kênh riêng của thành viên. |
+| `PUT` / `DELETE` | `/api/user/stations/{id}` | Cập nhật hoặc xóa Kênh riêng (chặn bật công khai nếu kênh dùng nguồn riêng tư). |
+| `GET` / `POST` | `/api/user/sources` | Xem hoặc thêm link đài/podcast riêng tư (qua bộ lọc an toàn chống IP nội bộ, có giới hạn tần suất). |
+| `DELETE` | `/api/user/sources/{id}` | Xóa nguồn riêng tư của thành viên. |
+| `PUT` | `/api/user/playback/progress` | Lưu vị trí giây đang nghe dở của tập Podcast. |
+| `GET` | `/api/user/playback/in-progress` | Lấy các tập đang nghe dở. |
+| `POST` | `/api/user/playback/sync-guest` | Gộp dữ liệu nghe thử từ `localStorage` lên tài khoản sau khi đăng nhập. |
+| `POST` | `/api/user/sessions` | Ghi nhận phiên nghe / phiên tập trung hoàn thành. |
+| `GET` / `PUT` | `/api/user/queue` | Xem và sắp xếp danh sách chờ phát Podcast. |
 
-### 7.4. Quản lý Kênh & Nguồn Phát (`/api/v1/admin`) - Yêu cầu JWT `ROLE_ADMIN`
+### 7.4. Quản lý Kênh & Nguồn Phát (`/api/admin`) - Yêu cầu JWT `ROLE_ADMIN`
 | Method | Endpoint | Mô tả |
 | :--- | :--- | :--- |
-| `GET` / `POST` | `/api/v1/admin/sources` | Danh sách kèm tình trạng kết nối hoặc thêm mới nguồn `CURATED_PUBLIC`. |
-| `PUT` / `DELETE` | `/api/v1/admin/sources/{id}` | Chỉnh sửa hoặc xóa nguồn công khai. |
-| `GET` | `/api/v1/admin/sources/{id}/health-logs?limit=30` | Lịch sử kiểm tra phản hồi của nguồn phát. |
-| `POST` | `/api/v1/admin/sources/probe-all` | Kiểm tra lại kết nối cho các nguồn công khai. |
-| `POST` | `/api/v1/admin/sources/{id}/sync-rss` | Đồng bộ tập Podcast mới ngay lập tức qua Conditional GET. |
-| `POST` / `PUT` / `DELETE` | `/api/v1/admin/stations` | Quản lý các kênh tuyển chọn mặc định (`isFeatured = true`). |
-| `PATCH` | `/api/v1/admin/stations/{id}/moderation` | Ẩn hoặc mở lại kênh do cộng đồng chia sẻ (`isHiddenByAdmin`, `hiddenReason`). |
+| `GET` / `POST` | `/api/admin/sources` | Danh sách kèm tình trạng kết nối hoặc thêm mới nguồn `CURATED_PUBLIC`. |
+| `PUT` / `DELETE` | `/api/admin/sources/{id}` | Chỉnh sửa hoặc xóa nguồn công khai. |
+| `GET` | `/api/admin/sources/{id}/health-logs?limit=30` | Lịch sử kiểm tra phản hồi của nguồn phát. |
+| `POST` | `/api/admin/sources/probe-all` | Kiểm tra lại kết nối cho các nguồn công khai. |
+| `POST` | `/api/admin/sources/{id}/sync-rss` | Đồng bộ tập Podcast mới ngay lập tức qua Conditional GET. |
+| `POST` / `PUT` / `DELETE` | `/api/admin/stations` | Quản lý các kênh tuyển chọn mặc định (`isFeatured = true`). |
+| `PATCH` | `/api/admin/stations/{id}/moderation` | Ẩn hoặc mở lại kênh do cộng đồng chia sẻ (`isHiddenByAdmin`, `hiddenReason`). |
 
 ### 7.5. Webhook Cron Nội bộ (`/api/internal/jobs`) - Bảo vệ bằng `X-Cron-Secret`
 | Method | Endpoint | Mô tả |

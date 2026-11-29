@@ -21,7 +21,7 @@ Hiện dự án đã dựng sẵn `pom.xml`, cấu hình `application.properties
 
 ---
 
-## Bước 1: 5 API Công khai (`/api/v1/public/**`)
+## Bước 1: 5 API Công khai (`/api/public/**`)
 
 ### 1.1. Ánh xạ Entity khớp tuyệt đối với `V1__init_schema.sql`
 *(Lưu ý `spring.jpa.hibernate.ddl-auto: validate` đang bật — sai kiểu cột ứng dụng sẽ không khởi động được)*
@@ -35,14 +35,14 @@ Hiện dự án đã dựng sẵn `pom.xml`, cấu hình `application.properties
 - [ ] `com.sola.station.StationAmbientLayer` & `StationAmbientLayerId` -> bảng `station_ambient_layers` (`@EmbeddedId` + `@MapsId`).
 
 ### 1.2. Repository, Service & DTO tách biệt khỏi Entity
-- [ ] `GET /api/v1/public/ambient-sounds`: chỉ lấy các âm thanh có `is_active = true`, sắp theo `code` tăng dần.
-- [ ] `GET /api/v1/public/stations/featured`: lấy kênh có `is_featured = true`, `is_public = true`, `is_hidden_by_admin = false`. **Chú ý chống lỗi N+1 Query** (gom danh sách `stationId` để query theo lô `layers` và `sources` — tổng số câu SQL `SELECT` phải `<= 3`).
-- [ ] `GET /api/v1/public/stations/discover?category=&q=&page=0&size=12`:
+- [ ] `GET /api/public/ambient-sounds`: chỉ lấy các âm thanh có `is_active = true`, sắp theo `code` tăng dần.
+- [ ] `GET /api/public/stations/featured`: lấy kênh có `is_featured = true`, `is_public = true`, `is_hidden_by_admin = false`. **Chú ý chống lỗi N+1 Query** (gom danh sách `stationId` để query theo lô `layers` và `sources` — tổng số câu SQL `SELECT` phải `<= 3`).
+- [ ] `GET /api/public/stations/discover?category=&q=&page=0&size=12`:
   - Validate `page >= 0` và `1 <= size <= 50`.
   - Ánh xạ `category`: `ALL`/rỗng -> tất cả; `FOCUS` -> `DEEP_WORK` hoặc `CODING`; tag khác hợp lệ (`LOFI`, `DEEP_WORK`, `CODING`, `PODCAST`); sai tag -> trả `400`.
   - Dùng JPA `Specification` lọc động theo `category` và `q` (tìm theo tên hoặc mô tả, không phân biệt hoa thường), sắp xếp `isFeatured desc, playCount desc, name asc`.
-- [ ] `GET /api/v1/public/stations/{slug}`: trả chi tiết kênh (gồm danh sách nguồn phát và lớp âm nền). Nếu không thấy hoặc kênh bị ẩn/riêng tư -> trả `404` (`STATION_NOT_FOUND`).
-- [ ] `GET /api/v1/public/episodes?q=&page=0&size=20`: chỉ trả tập của nguồn `CURATED_PUBLIC`, không làm rò rỉ tập của nguồn `USER_PRIVATE`. Sắp theo `published_at desc`.
+- [ ] `GET /api/public/stations/{slug}`: trả chi tiết kênh (gồm danh sách nguồn phát và lớp âm nền). Nếu không thấy hoặc kênh bị ẩn/riêng tư -> trả `404` (`STATION_NOT_FOUND`).
+- [ ] `GET /api/public/episodes?q=&page=0&size=20`: chỉ trả tập của nguồn `CURATED_PUBLIC`, không làm rò rỉ tập của nguồn `USER_PRIVATE`. Sắp theo `published_at desc`.
 
 ---
 

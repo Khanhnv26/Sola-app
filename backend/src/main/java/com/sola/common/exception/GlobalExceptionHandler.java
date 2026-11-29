@@ -59,7 +59,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Void>> handleTypeMismatchException(MethodArgumentTypeMismatchException ex) {
-        String message = "Tham số '" + ex.getName() + "' có giá trị '" + ex.getValue() + "' không hợp lệ. Vui lòng cung cấp giá trị hợp lệ.";
+        String message = "Invalid format for parameter '" + ex.getName() + "'.";
 
         ApiResponse<Void> response = ApiResponse.error(ErrorCode.VALIDATION_ERROR, message);
         return ResponseEntity.badRequest().body(response);
@@ -74,7 +74,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleException(Exception ex) {
         log.error("Unhandled unexpected exception", ex);
-        ApiResponse<Void> response = ApiResponse.error(ErrorCode.INTERNAL_ERROR, "Lỗi hệ thống. Vui lòng thử lại sau.");
+        ApiResponse<Void> response = ApiResponse.error(ErrorCode.INTERNAL_ERROR, ErrorCode.INTERNAL_ERROR.getDefaultMessage());
         return ResponseEntity.status(ErrorCode.INTERNAL_ERROR.getHttpStatus()).body(response);
     }
 }

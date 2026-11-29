@@ -49,9 +49,9 @@
 
 - [x] **Chặng 0 — Nền tảng & Thiết kế:** Chốt đặc tả kiến trúc, mockup UI, Database Schema 12 bảng (`V1__init_schema.sql`), dữ liệu mẫu (`V2__seed_initial_data.sql`), dựng khung `frontend/` và `backend/`.
 - [ ] **Chặng 1 — API Công khai & Phòng nghe Khách (Đang build):**
-  - 5 API đọc công khai `/api/v1/public/**` (đã có bộ code đối soát ở `reference/backend/`, đang tự code ở `backend/`).
+  - 5 API đọc công khai `/api/public/**` (đã có bộ code đối soát ở `reference/backend/`, đang tự code ở `backend/`).
   - Giao diện Landing (`/`), Phòng nghe (`/studio`) và Khám phá (`/discover`) kết nối API thật.
-- [ ] **Chặng 2 — Xác thực & Đồng bộ Khách:** Đăng ký, đăng nhập JWT + Refresh Token Rotation (`/api/v1/auth/**`) và luồng `Guest-to-User Sync`.
+- [ ] **Chặng 2 — Xác thực & Đồng bộ Khách:** Đăng ký, đăng nhập JWT + Refresh Token Rotation (`/api/auth/**`) và luồng `Guest-to-User Sync`.
 - [ ] **Chặng 3 — Góc cá nhân & Kênh riêng:** CRUD kênh cá nhân, lưu tiến độ Podcast, hàng đợi phát, nhật ký phiên nghe & biểu đồ 7 ngày (`/dashboard`).
 - [ ] **Chặng 4 — Nguồn ngoài an toàn & Quản trị:** Bộ lọc `SSRFGuard`, đọc RSS Podcast qua `Rome` (`Conditional GET`), giám sát tín hiệu nguồn phát & kiểm duyệt (`/admin`).
 

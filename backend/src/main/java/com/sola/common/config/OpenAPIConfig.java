@@ -14,6 +14,6 @@ public class OpenAPIConfig {
                 .info(new Info()
                         .title("Sola API")
                         .version("v1")
-                        .description("API cho không gian nghe Radio, Podcast & âm thanh tập trung Sola."));
+                        .description("REST API for Sola — Radio, Podcast & Focus Soundscape."));
     }
 }

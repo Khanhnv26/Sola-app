@@ -57,7 +57,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        String message = "Tham số '" + ex.getName() + "' không đúng định dạng.";
+        String message = "Invalid format for parameter '" + ex.getName() + "'.";
         return ResponseEntity
                 .badRequest()
                 .body(ApiResponse.error(ErrorCode.VALIDATION_ERROR, message));
