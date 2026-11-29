@@ -3,7 +3,7 @@ package com.sola.common.exception;
 import com.sola.common.dto.ApiResponse;
 import com.sola.common.enums.ErrorCode;
 import jakarta.validation.ConstraintViolationException;
-import org.apache.coyote.Response;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -15,6 +15,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -66,12 +67,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNoResourceFoundException(NoResourceFoundException ex) {
-        ApiResponse<Void> response = ApiResponse.error(ErrorCode.NOT_FOUND, ex.getMessage());
+        ApiResponse<Void> response = ApiResponse.error(ErrorCode.NOT_FOUND, ErrorCode.NOT_FOUND.getDefaultMessage());
         return ResponseEntity.status(ErrorCode.NOT_FOUND.getHttpStatus()).body(response);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleException(Exception ex) {
+        log.error("Unhandled unexpected exception", ex);
         ApiResponse<Void> response = ApiResponse.error(ErrorCode.INTERNAL_ERROR, "Lỗi hệ thống. Vui lòng thử lại sau.");
         return ResponseEntity.status(ErrorCode.INTERNAL_ERROR.getHttpStatus()).body(response);
     }

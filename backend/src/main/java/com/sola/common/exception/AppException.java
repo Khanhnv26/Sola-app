@@ -13,9 +13,8 @@ public class AppException extends RuntimeException {
         this.errorCode = errorCode;
     }
 
-    public AppException(String message, ErrorCode errorCode) {
+    public AppException(ErrorCode errorCode, String message) {
         super(message);
         this.errorCode = errorCode;
-
     }
 }

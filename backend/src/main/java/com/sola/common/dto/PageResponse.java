@@ -10,16 +10,16 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class PageResponse <T>{
+public class PageResponse<T> {
     private int page;
     private int size;
     private long totalElements;
     private int totalPages;
-    private T content;
+    private List<T> content;
     private boolean first;
     private boolean last;
 
-    public static <T> PageResponse<T> from (Page<?> page, T content) {
+    public static <T> PageResponse<T> from(Page<?> page, List<T> content) {
         return PageResponse.<T>builder()
                 .page(page.getNumber())
                 .size(page.getSize())

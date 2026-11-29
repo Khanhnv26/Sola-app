@@ -14,7 +14,7 @@ public class AmbientLayerResponse {
     private String audioUrl;
     private int volumePercent;
 
-    public static AmbientLayerResponse fromEntity(StationAmbientLayer entity) {
+    public static AmbientLayerResponse from(StationAmbientLayer entity) {
         return AmbientLayerResponse.builder()
                 .code(entity.getAmbientSound().getCode())
                 .name(entity.getAmbientSound().getName())
