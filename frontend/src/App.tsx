@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AudioProvider } from './audio/AudioProvider'
 import { AuthProvider } from './auth/AuthContext'
@@ -13,27 +14,29 @@ import { ThemeProvider } from './theme/ThemeContext'
 
 export function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <AudioProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route element={<PublicLayout />}>
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/login" element={<LoginPage />} />
-              </Route>
-              <Route element={<AppShellLayout />}>
-                <Route path="/studio" element={<StudioPage />} />
-                <Route path="/discover" element={<DiscoverPage />} />
-                <Route path="/dashboard" element={<UserDashboardPage />} />
-                <Route path="/admin" element={<AdminChannelPage />} />
-              </Route>
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </BrowserRouter>
-        </AudioProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AuthProvider>
+          <AudioProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route element={<PublicLayout />}>
+                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                </Route>
+                <Route element={<AppShellLayout />}>
+                  <Route path="/studio" element={<StudioPage />} />
+                  <Route path="/discover" element={<DiscoverPage />} />
+                  <Route path="/dashboard" element={<UserDashboardPage />} />
+                  <Route path="/admin" element={<AdminChannelPage />} />
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </BrowserRouter>
+          </AudioProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </MotionConfig>
   )
 }
 

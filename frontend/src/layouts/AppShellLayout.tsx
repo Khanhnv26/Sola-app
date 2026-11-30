@@ -1,10 +1,13 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAudio } from '../audio/AudioProvider'
 import { useAuth } from '../auth/AuthContext'
+import { AmbientOrbs } from '../components/AmbientOrbs'
 import { SolaLogoMark } from '../components/SolaLogo'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ZenOverlay } from '../components/ZenOverlay'
+import { EASE_CALM, EASE_EXIT, PAGE_MOTION, SPRING_PILL } from '../motion/presets'
 import { useTheme } from '../theme/ThemeContext'
 
 const PAGE_META: Record<string, { title: string; sub: string }> = {
@@ -114,17 +117,7 @@ export function AppShellLayout() {
       data-theme={theme}
       className="relative overflow-x-hidden w-full max-w-full min-h-[100dvh] flex flex-col"
     >
-      {/* Subtle Warm Ambient Glow */}
-      <div aria-hidden="true" className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute -top-20 left-1/4 w-[420px] h-[420px] rounded-full blur-3xl"
-          style={{ opacity: 'var(--orb-alpha)', background: 'radial-gradient(circle, #F5C428, transparent 70%)' }}
-        />
-        <div
-          className="absolute bottom-0 right-1/5 w-[380px] h-[380px] rounded-full blur-3xl"
-          style={{ opacity: 'var(--orb-alpha)', background: 'radial-gradient(circle, #F59E0B, transparent 72%)' }}
-        />
-      </div>
+      <AmbientOrbs />
 
       <div className="relative z-10 w-full min-h-[100dvh]">
         <div className="app-shell w-full min-h-[100dvh] px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col lg:flex-row gap-4 sm:gap-5">
@@ -156,13 +149,20 @@ export function AppShellLayout() {
                         to={item.path}
                         title={item.label}
                         aria-label={item.label}
-                        className="tactile focus-ring w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+                        className="relative tactile focus-ring w-10 h-10 rounded-full flex items-center justify-center transition-colors"
                         style={{
-                          background: active ? 'var(--dark-pill)' : 'transparent',
                           color: active ? 'var(--gold-accent)' : 'var(--ink-secondary)',
                         }}
                       >
-                        {item.icon}
+                        {active && (
+                          <motion.span
+                            layoutId="rail-active-pill"
+                            transition={SPRING_PILL}
+                            className="absolute inset-0 rounded-full"
+                            style={{ background: 'var(--dark-pill)' }}
+                          />
+                        )}
+                        <span className="relative z-10">{item.icon}</span>
                       </Link>
                     )
                   })}
@@ -202,51 +202,62 @@ export function AppShellLayout() {
                 </button>
               </div>
 
-              {popoverOpen && (
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="absolute right-0 lg:right-auto lg:left-14 bottom-12 lg:bottom-0 w-56 bento-card rounded-2xl p-2.5 space-y-1.5 z-50"
-                >
-                  <div className="px-2 py-1 text-xs font-semibold" style={{ color: 'var(--ink-primary)' }}>
-                    Khách nghe thử
-                  </div>
-                  <p className="px-2 text-xs leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-                    Cấu hình âm lượng và đoạn nghe dở đang lưu tự động trên trình duyệt.
-                  </p>
-                  <div className="pt-1.5 mt-1 space-y-1" style={{ borderTop: '1px solid var(--border-soft)' }}>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/login')}
-                      className="w-full text-left rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer hover:opacity-85"
-                      style={{ background: 'var(--subcard-bg)', color: 'var(--ink-primary)' }}
-                    >
-                      Đăng nhập (Chặng 2)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/')}
-                      className="w-full text-left rounded-xl px-2.5 py-1.5 text-xs cursor-pointer hover:opacity-85"
-                      style={{ color: 'var(--ink-secondary)' }}
-                    >
-                      Về trang giới thiệu
-                    </button>
-                  </div>
-                </div>
-              )}
+              <AnimatePresence>
+                {popoverOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.94, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: EASE_CALM } }}
+                    exit={{ opacity: 0, scale: 0.94, y: 4, transition: { duration: 0.12, ease: EASE_EXIT } }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute right-0 lg:right-auto lg:left-14 bottom-12 lg:bottom-0 w-56 bento-card rounded-2xl p-2.5 space-y-1.5 z-50"
+                  >
+                    <div className="px-2 py-1 text-xs font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                      Khách nghe thử
+                    </div>
+                    <p className="px-2 text-xs leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
+                      Cấu hình âm lượng và đoạn nghe dở đang lưu tự động trên trình duyệt.
+                    </p>
+                    <div className="pt-1.5 mt-1 space-y-1" style={{ borderTop: '1px solid var(--border-soft)' }}>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/login')}
+                        className="w-full text-left rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer hover:opacity-85"
+                        style={{ background: 'var(--subcard-bg)', color: 'var(--ink-primary)' }}
+                      >
+                        Đăng nhập (Chặng 2)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/')}
+                        className="w-full text-left rounded-xl px-2.5 py-1.5 text-xs cursor-pointer hover:opacity-85"
+                        style={{ color: 'var(--ink-secondary)' }}
+                      >
+                        Về trang giới thiệu
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </aside>
 
           {/* RIGHT CONTENT WORKSPACE */}
           <div className="flex-1 min-w-0 flex flex-col gap-4">
             <header className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0 flex-1">
+              <motion.div
+                key={meta.title}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: EASE_CALM }}
+                className="min-w-0 flex-1"
+              >
                 <h1 className="text-lg sm:text-xl font-semibold tracking-tight truncate" style={{ color: 'var(--ink-primary)' }}>
                   {meta.title}
                 </h1>
                 <p className="text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
                   {meta.sub}
                 </p>
-              </div>
+              </motion.div>
 
               <div className="flex items-center gap-2.5 shrink-0">
                 <ThemeToggle />
@@ -262,52 +273,69 @@ export function AppShellLayout() {
             </header>
 
             <main className="flex-1 flex flex-col">
-              <Outlet />
+              <motion.div
+                key={location.pathname}
+                initial={PAGE_MOTION.initial}
+                animate={PAGE_MOTION.animate}
+                transition={PAGE_MOTION.transition}
+                className="flex-1 flex flex-col"
+              >
+                <Outlet />
+              </motion.div>
             </main>
           </div>
         </div>
       </div>
 
       {/* FLOATING BOTTOM GLASS PLAYER DOCK */}
-      {showDock && (
-        <aside aria-label="Trình phát nhỏ gọn" className="fixed bottom-3 left-4 right-4 z-40">
-          <div className="liquid-chrome max-w-xl mx-auto rounded-full px-4 py-2 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => togglePlay()}
-                aria-label={isPlaying ? 'Tạm dừng' : 'Phát'}
-                className="charcoal-pill tactile cursor-pointer focus-ring w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-              >
-                {isPlaying ? (
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--gold-accent)" aria-hidden="true">
-                    <rect x="6" y="4" width="4" height="16" />
-                    <rect x="14" y="4" width="4" height="16" />
-                  </svg>
-                ) : (
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--gold-accent)" aria-hidden="true">
-                    <polygon points="6 3 20 12 6 21 6 3" />
-                  </svg>
-                )}
-              </button>
-              <div className="min-w-0">
-                <div className="text-xs font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
-                  {dockTitle}
-                </div>
-                <div className="text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
-                  {dockSource} · {isPlaying ? 'Đang phát' : 'Tạm dừng'}
+      <AnimatePresence>
+        {showDock && (
+          <motion.aside
+            key="floating-dock"
+            initial={{ opacity: 0, y: 32, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.32, ease: EASE_CALM } }}
+            exit={{ opacity: 0, y: 24, scale: 0.97, transition: { duration: 0.2, ease: EASE_EXIT } }}
+            aria-label="Trình phát nhỏ gọn"
+            className="fixed bottom-3 left-4 right-4 z-40"
+          >
+            <div className="liquid-chrome max-w-xl mx-auto rounded-full px-4 py-2 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => togglePlay()}
+                  aria-label={isPlaying ? 'Tạm dừng' : 'Phát'}
+                  className="charcoal-pill tactile cursor-pointer focus-ring w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                >
+                  {isPlaying ? (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--gold-accent)" aria-hidden="true">
+                      <rect x="6" y="4" width="4" height="16" />
+                      <rect x="14" y="4" width="4" height="16" />
+                    </svg>
+                  ) : (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--gold-accent)" aria-hidden="true">
+                      <polygon points="6 3 20 12 6 21 6 3" />
+                    </svg>
+                  )}
+                </button>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
+                    {dockTitle}
+                  </div>
+                  <div className="text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
+                    {dockSource} · {isPlaying ? 'Đang phát' : 'Tạm dừng'}
+                  </div>
                 </div>
               </div>
+              <Link
+                to="/studio"
+                className="gold-pill tactile focus-ring rounded-full px-3.5 py-1.5 text-xs font-semibold shrink-0"
+              >
+                Về Phòng nghe
+              </Link>
             </div>
-            <Link
-              to="/studio"
-              className="gold-pill tactile focus-ring rounded-full px-3.5 py-1.5 text-xs font-semibold shrink-0"
-            >
-              Về Phòng nghe
-            </Link>
-          </div>
-        </aside>
-      )}
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
       <ZenOverlay />
     </div>

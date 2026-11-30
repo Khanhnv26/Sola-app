@@ -1,6 +1,9 @@
+import { motion } from 'motion/react'
 import { Link, Outlet, useLocation } from 'react-router'
+import { AmbientOrbs } from '../components/AmbientOrbs'
 import { SolaLogoMark } from '../components/SolaLogo'
 import { ThemeToggle } from '../components/ThemeToggle'
+import { PAGE_MOTION } from '../motion/presets'
 import { useTheme } from '../theme/ThemeContext'
 
 export function PublicLayout() {
@@ -13,17 +16,7 @@ export function PublicLayout() {
       data-theme={theme}
       className="relative overflow-x-hidden w-full max-w-full min-h-[100dvh] flex flex-col"
     >
-      {/* Subtle Warm Ambient Glow */}
-      <div aria-hidden="true" className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute -top-20 left-1/4 w-[420px] h-[420px] rounded-full blur-3xl"
-          style={{ opacity: 'var(--orb-alpha)', background: 'radial-gradient(circle, #F5C428, transparent 70%)' }}
-        />
-        <div
-          className="absolute bottom-0 right-1/5 w-[380px] h-[380px] rounded-full blur-3xl"
-          style={{ opacity: 'var(--orb-alpha)', background: 'radial-gradient(circle, #F59E0B, transparent 72%)' }}
-        />
-      </div>
+      <AmbientOrbs />
 
       <div className="relative z-10 w-full min-h-[100dvh]">
         <div className="app-shell w-full min-h-[100dvh] px-4 sm:px-7 lg:px-10 py-5 lg:py-6 flex flex-col justify-between gap-6">
@@ -49,7 +42,15 @@ export function PublicLayout() {
           </header>
 
           <main className="flex-1 flex flex-col">
-            <Outlet />
+            <motion.div
+              key={location.pathname}
+              initial={PAGE_MOTION.initial}
+              animate={PAGE_MOTION.animate}
+              transition={PAGE_MOTION.transition}
+              className="flex-1 flex flex-col"
+            >
+              <Outlet />
+            </motion.div>
           </main>
         </div>
       </div>

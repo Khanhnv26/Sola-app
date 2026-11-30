@@ -1,14 +1,16 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useAudio } from '../audio/AudioProvider'
 import { WaveCanvas } from '../components/WaveCanvas'
+import { EASE_CALM, EASE_EXIT, SPRING_PILL } from '../motion/presets'
 import { formatSeconds, getTodayIsoDate, tagLabel } from '../utils/format'
 
 const WEEKDAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
 function getCurrentWeekCalendar() {
   const now = new Date()
-  const dayOfWeek = now.getDay() // 0 = Sun, 1 = Mon...
+  const dayOfWeek = now.getDay()
   const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek
   const monday = new Date(now)
   monday.setDate(now.getDate() + diffToMonday)
@@ -144,14 +146,20 @@ export function StudioPage() {
                     <circle cx="18" cy="16" r="3" />
                   </svg>
                 </div>
-                <div className="min-w-0">
+                <motion.div
+                  key={nowTitle}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: EASE_CALM }}
+                  className="min-w-0"
+                >
                   <div className="text-xs sm:text-sm font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
                     {nowTitle}
                   </div>
                   <div className="text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
                     {isPlaying && streamHint ? `${nowSub} · ${streamHint}` : nowSub}
                   </div>
-                </div>
+                </motion.div>
               </div>
 
               <WaveCanvas isPlaying={isPlaying} bars={28} className="hidden sm:block w-28 md:w-36 h-8 shrink-0" ariaLabel="Sóng âm" />
@@ -183,7 +191,7 @@ export function StudioPage() {
             <button
               type="button"
               onClick={selectPreviousStation}
-              className="sub-tile tactile cursor-pointer focus-ring rounded-2xl p-3 md:col-span-2 flex flex-col items-center justify-center gap-1 hover:opacity-85"
+              className="sub-tile bento-interactive cursor-pointer focus-ring rounded-2xl p-3 md:col-span-2 flex flex-col items-center justify-center gap-1"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style={{ color: 'var(--ink-primary)' }} aria-hidden="true">
                 <polygon points="11 19 2 12 11 5 11 19" />
@@ -197,7 +205,7 @@ export function StudioPage() {
             <button
               type="button"
               onClick={selectRecommendedStation}
-              className="sub-tile tactile cursor-pointer focus-ring rounded-2xl p-3 md:col-span-2 flex flex-col items-center justify-center gap-1 hover:opacity-85"
+              className="sub-tile bento-interactive cursor-pointer focus-ring rounded-2xl p-3 md:col-span-2 flex flex-col items-center justify-center gap-1"
             >
               <span className="w-4 h-4 rounded-full gold-pill inline-block" />
               <span className="text-xs font-medium" style={{ color: 'var(--ink-secondary)' }}>
@@ -229,7 +237,7 @@ export function StudioPage() {
                     {item.label}
                   </span>
                   <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
                       item.isToday ? 'gold-pill' : ''
                     }`}
                     style={
@@ -276,15 +284,22 @@ export function StudioPage() {
           <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
             <article className="bento-card rounded-[24px] p-5 md:col-span-7 flex flex-col gap-4">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <motion.div
+                  key={nowTitle}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: EASE_CALM }}
+                  className="min-w-0"
+                >
                   <h2 className="text-base font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
                     {nowTitle}
                   </h2>
                   <p className="text-xs line-clamp-2" style={{ color: 'var(--ink-muted)' }}>
                     {nowDesc}
                   </p>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                </motion.div>
+
+                <div className="sub-tile rounded-full p-0.5 flex items-center gap-0.5 shrink-0">
                   {[25, 50].map((mins) => {
                     const active = timerMode === 'focus' && timerDurationMinutes === mins
                     return (
@@ -292,12 +307,20 @@ export function StudioPage() {
                         key={mins}
                         type="button"
                         onClick={() => selectTimerPreset(mins)}
-                        className={`cursor-pointer focus-ring rounded-full px-2.5 py-1 text-xs ${
-                          active ? 'font-semibold charcoal-pill' : 'font-medium sub-tile'
-                        }`}
-                        style={active ? undefined : { color: 'var(--ink-secondary)' }}
+                        className="relative cursor-pointer focus-ring rounded-full px-2.5 py-1 text-xs font-semibold transition-colors"
+                        style={{
+                          color: active ? 'var(--ink-on-dark)' : 'var(--ink-secondary)',
+                        }}
                       >
-                        {mins}p
+                        {active && (
+                          <motion.span
+                            layoutId="studio-timer-pill"
+                            transition={SPRING_PILL}
+                            className="absolute inset-0 rounded-full"
+                            style={{ background: 'var(--dark-pill)' }}
+                          />
+                        )}
+                        <span className="relative z-10">{mins}p</span>
                       </button>
                     )
                   })}
@@ -318,7 +341,7 @@ export function StudioPage() {
                       style={{ background: 'rgba(255,255,255,0.14)' }}
                     >
                       <span
-                        className="w-1.5 h-1.5 rounded-full"
+                        className="w-1.5 h-1.5 rounded-full transition-colors"
                         style={{ background: isPlaying ? '#10B981' : '#FACC15' }}
                       />
                       {isPlaying ? 'ĐANG PHÁT' : 'SẴN SÀNG'}
@@ -427,7 +450,7 @@ export function StudioPage() {
                     key={ep.id}
                     type="button"
                     onClick={() => playEpisode(ep, true)}
-                    className="bento-card tactile cursor-pointer focus-ring rounded-[22px] p-4 flex items-center justify-between gap-3 text-left"
+                    className="bento-card bento-interactive cursor-pointer focus-ring rounded-[22px] p-4 flex items-center justify-between gap-3 text-left"
                     style={active ? { borderColor: 'var(--gold-accent)' } : undefined}
                   >
                     <div className="space-y-1.5 min-w-0">
@@ -486,76 +509,96 @@ export function StudioPage() {
             </select>
           </div>
 
-          <div className="space-y-2.5 flex-1 lg:max-h-[325px] overflow-y-auto pr-1">
-            {boardMode === 'queue' ? (
-              recentEpisodes.length > 0 ? (
-                recentEpisodes.map((ep) => {
-                  const active = nowPlayingKind === 'episode' && activeEpisode?.id === ep.id
-                  const pos = getEpisodePosition(ep.id)
-                  const dur = ep.durationSeconds ?? 0
-                  return (
-                    <button
-                      key={ep.id}
-                      type="button"
-                      onClick={() => playEpisode(ep, true)}
-                      className="sub-tile tactile cursor-pointer focus-ring w-full text-left rounded-2xl p-3.5 space-y-2 block"
-                      style={active ? { borderColor: 'var(--gold-accent)' } : undefined}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
-                          {ep.title}
-                        </span>
-                        <span className="gold-pill rounded-full px-2.5 py-0.5 text-xs font-semibold shrink-0">
-                          Podcast
-                        </span>
-                      </div>
-                      <p className="text-xs" style={{ color: 'var(--ink-secondary)' }}>
-                        {ep.showTitle} · {formatSeconds(pos)} / {formatSeconds(dur)}
-                      </p>
-                    </button>
-                  )
-                })
+          <div className="flex-1 lg:max-h-[325px] overflow-y-auto pr-1">
+            <AnimatePresence mode="wait">
+              {boardMode === 'queue' ? (
+                <motion.div
+                  key="board-queue"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_CALM } }}
+                  exit={{ opacity: 0, y: -4, transition: { duration: 0.14, ease: EASE_EXIT } }}
+                  className="space-y-2.5"
+                >
+                  {recentEpisodes.length > 0 ? (
+                    recentEpisodes.map((ep) => {
+                      const active = nowPlayingKind === 'episode' && activeEpisode?.id === ep.id
+                      const pos = getEpisodePosition(ep.id)
+                      const dur = ep.durationSeconds ?? 0
+                      return (
+                        <button
+                          key={ep.id}
+                          type="button"
+                          onClick={() => playEpisode(ep, true)}
+                          className="sub-tile bento-interactive cursor-pointer focus-ring w-full text-left rounded-2xl p-3.5 space-y-2 block"
+                          style={active ? { borderColor: 'var(--gold-accent)' } : undefined}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
+                              {ep.title}
+                            </span>
+                            <span className="gold-pill rounded-full px-2.5 py-0.5 text-xs font-semibold shrink-0">
+                              Podcast
+                            </span>
+                          </div>
+                          <p className="text-xs" style={{ color: 'var(--ink-secondary)' }}>
+                            {ep.showTitle} · {formatSeconds(pos)} / {formatSeconds(dur)}
+                          </p>
+                        </button>
+                      )
+                    })
+                  ) : (
+                    <div className="sub-tile rounded-2xl p-4 text-xs text-center" style={{ color: 'var(--ink-muted)' }}>
+                      Chưa có tập Podcast.
+                    </div>
+                  )}
+                </motion.div>
               ) : (
-                <div className="sub-tile rounded-2xl p-4 text-xs text-center" style={{ color: 'var(--ink-muted)' }}>
-                  Chưa có tập Podcast.
-                </div>
-              )
-            ) : featuredStations.length > 0 ? (
-              featuredStations.map((st) => {
-                const active = nowPlayingKind === 'station' && activeStation?.slug === st.slug
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => void selectStation(st.slug, true, st)}
-                    className="sub-tile tactile cursor-pointer focus-ring w-full text-left rounded-2xl p-3.5 space-y-2 block"
-                    style={active ? { borderColor: 'var(--gold-accent)' } : undefined}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
-                        {st.name}
-                      </span>
-                      <span className="gold-pill rounded-full px-2.5 py-0.5 text-xs font-semibold shrink-0">
-                        {tagLabel(st.moodTag)}
-                      </span>
+                <motion.div
+                  key="board-stations"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_CALM } }}
+                  exit={{ opacity: 0, y: -4, transition: { duration: 0.14, ease: EASE_EXIT } }}
+                  className="space-y-2.5"
+                >
+                  {featuredStations.length > 0 ? (
+                    featuredStations.map((st) => {
+                      const active = nowPlayingKind === 'station' && activeStation?.slug === st.slug
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => void selectStation(st.slug, true, st)}
+                          className="sub-tile bento-interactive cursor-pointer focus-ring w-full text-left rounded-2xl p-3.5 space-y-2 block"
+                          style={active ? { borderColor: 'var(--gold-accent)' } : undefined}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
+                              {st.name}
+                            </span>
+                            <span className="gold-pill rounded-full px-2.5 py-0.5 text-xs font-semibold shrink-0">
+                              {tagLabel(st.moodTag)}
+                            </span>
+                          </div>
+                          {st.description && (
+                            <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+                              {st.description}
+                            </p>
+                          )}
+                          <div className="flex items-center justify-between text-xs pt-1" style={{ color: 'var(--ink-muted)' }}>
+                            <span>Nhịp {st.defaultFocusMinutes} phút</span>
+                            <span>{st.primarySourceTitle ?? 'Sola'}</span>
+                          </div>
+                        </button>
+                      )
+                    })
+                  ) : (
+                    <div className="sub-tile rounded-2xl p-4 text-xs text-center" style={{ color: 'var(--ink-muted)' }}>
+                      {isLoading ? 'Đang tải danh sách kênh...' : 'Không tìm thấy kênh phù hợp.'}
                     </div>
-                    {st.description && (
-                      <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-                        {st.description}
-                      </p>
-                    )}
-                    <div className="flex items-center justify-between text-xs pt-1" style={{ color: 'var(--ink-muted)' }}>
-                      <span>Nhịp {st.defaultFocusMinutes} phút</span>
-                      <span>{st.primarySourceTitle ?? 'Sola'}</span>
-                    </div>
-                  </button>
-                )
-              })
-            ) : (
-              <div className="sub-tile rounded-2xl p-4 text-xs text-center" style={{ color: 'var(--ink-muted)' }}>
-                {isLoading ? 'Đang tải danh sách kênh...' : 'Không tìm thấy kênh phù hợp.'}
-              </div>
-            )}
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <div className="pt-2 flex items-center justify-between text-xs" style={{ borderTop: '1px solid var(--border-soft)' }}>

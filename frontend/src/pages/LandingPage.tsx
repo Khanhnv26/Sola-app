@@ -1,7 +1,59 @@
+import { motion } from 'motion/react'
 import { Link, useNavigate } from 'react-router'
 import { useAudio } from '../audio/AudioProvider'
 import { WaveCanvas } from '../components/WaveCanvas'
+import { EASE_CALM, staggerDelay } from '../motion/presets'
 import { tagLabel } from '../utils/format'
+
+const CAPABILITIES = [
+  {
+    title: 'Đài Radio Trực Tiếp',
+    desc: 'Thưởng thức các kênh Lo-fi, Jazz, Acoustic êm dịu phát ổn định suốt ngày dài.',
+    badgeClass: 'charcoal-pill',
+    badgeStyle: { color: 'var(--gold-accent)' },
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M19.1 4.9c3.9 3.9 3.9 10.2 0 14.1" />
+        <circle cx="12" cy="12" r="2" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Podcast Nhớ Đoạn Nghe',
+    desc: 'Gom các tập yêu thích vào chung danh sách và tự động phát tiếp đúng phút đang nghe dở.',
+    badgeClass: 'sub-tile',
+    badgeStyle: { color: 'var(--ink-primary)' },
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+        <circle cx="5" cy="19" r="1" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Trộn Âm Thanh Nền',
+    desc: 'Tự phối tiếng mưa rơi, không khí quán cafe và nhạc nền êm dịu theo sở thích riêng.',
+    badgeClass: 'sub-tile',
+    badgeStyle: { color: 'var(--ink-primary)' },
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M12 2v20M6 7v10M18 7v10" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Đồng Hồ Tập Trung',
+    desc: 'Nhắc giờ 25 hoặc 50 phút, tự nhỏ dần khi đi ngủ và lưu thói quen mỗi ngày.',
+    badgeClass: 'gold-pill',
+    badgeStyle: undefined,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+    ),
+  },
+]
 
 export function LandingPage() {
   const navigate = useNavigate()
@@ -43,7 +95,12 @@ export function LandingPage() {
 
       {/* Layer 1: 12-Col Hero + Interactive Live Station Mosaic */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <article className="bento-card rounded-[24px] p-6 sm:p-8 lg:p-10 lg:col-span-6 flex flex-col justify-between gap-6">
+        <motion.article
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.34, ease: EASE_CALM }}
+          className="bento-card rounded-[24px] p-6 sm:p-8 lg:p-10 lg:col-span-6 flex flex-col justify-between gap-6"
+        >
           <div className="space-y-4">
             <span
               className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold"
@@ -99,22 +156,31 @@ export function LandingPage() {
                   </svg>
                 )}
               </button>
-              <div className="min-w-0 flex-1">
+              <motion.div
+                key={stageStation?.name ?? 'loading'}
+                initial={{ opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: EASE_CALM }}
+                className="min-w-0 flex-1"
+              >
                 <div className="text-xs font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
-                  {isPlaying ? 'Đang phát' : 'Nghe thử'}: {stageStation?.name ?? (isLoading ? 'Đang tải kênh...' : 'Sola Morning')}
+                  {isPlaying ? 'Đang phát' : 'Nghe thử'}: {stageStation?.name ?? (isLoading ? 'Đang tải kênh...' : 'Solar Morning')}
                 </div>
                 <div className="text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
                   Bấm để nghe trực tiếp âm thanh thư giãn
                 </div>
-              </div>
+              </motion.div>
               <WaveCanvas isPlaying={isPlaying} bars={22} className="w-24 h-7 shrink-0" ariaLabel="Sóng âm nghe thử" />
             </div>
           </div>
-        </article>
+        </motion.article>
 
         {/* Right 6 Cols: Featured Dark Audio Stage + 2 Quick Station Tiles */}
         <div className="lg:col-span-6 flex flex-col gap-4">
-          <article
+          <motion.article
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, delay: 0.05, ease: EASE_CALM }}
             className="rounded-[24px] p-6 flex-1 flex flex-col justify-between gap-5 relative overflow-hidden"
             style={{
               background: 'linear-gradient(145deg, #1E1F24 0%, #262934 62%, #4A3D17 100%)',
@@ -133,7 +199,13 @@ export function LandingPage() {
               <span className="gold-pill rounded-full px-2.5 py-0.5 text-xs font-semibold">Ổn định</span>
             </div>
 
-            <div className="space-y-1">
+            <motion.div
+              key={stageStation?.slug ?? 'stage'}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: EASE_CALM }}
+              className="space-y-1"
+            >
               <div className="text-2xl font-semibold tracking-tight">
                 {stageStation?.name ?? (isLoading ? 'Đang tải...' : 'Solar Morning')}
               </div>
@@ -141,7 +213,7 @@ export function LandingPage() {
                 {stageStation?.primarySourceTitle ?? 'Sola Radio'}
                 {ambientSummary ? ` · ${ambientSummary}` : ''}
               </p>
-            </div>
+            </motion.div>
 
             <div
               className="rounded-2xl p-3"
@@ -149,12 +221,18 @@ export function LandingPage() {
             >
               <WaveCanvas isPlaying={isPlaying} bars={40} forceGold className="w-full h-20 block" ariaLabel="Sóng âm sân khấu" />
             </div>
-          </article>
+          </motion.article>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {quickCards.length > 0 ? (
-              quickCards.map((st) => (
-                <div key={st.id} className="bento-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              quickCards.map((st, idx) => (
+                <motion.div
+                  key={st.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, delay: 0.08 + staggerDelay(idx), ease: EASE_CALM }}
+                  className="bento-card bento-interactive rounded-2xl p-4 flex items-center justify-between gap-3"
+                >
                   <div className="min-w-0">
                     <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full gold-pill">
                       {tagLabel(st.moodTag)}
@@ -179,7 +257,7 @@ export function LandingPage() {
                       <polygon points="6 3 20 12 6 21 6 3" />
                     </svg>
                   </button>
-                </div>
+                </motion.div>
               ))
             ) : (
               <>
@@ -197,64 +275,25 @@ export function LandingPage() {
 
       {/* Layer 2: 4 Core Bento Capabilities */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <article className="bento-card rounded-2xl p-4 space-y-2.5">
-          <span className="w-9 h-9 rounded-xl charcoal-pill flex items-center justify-center" style={{ color: 'var(--gold-accent)' }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M19.1 4.9c3.9 3.9 3.9 10.2 0 14.1" />
-              <circle cx="12" cy="12" r="2" />
-            </svg>
-          </span>
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
-            Đài Radio Trực Tiếp
-          </h2>
-          <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-            Thưởng thức các kênh Lo-fi, Jazz, Acoustic êm dịu phát ổn định suốt ngày dài.
-          </p>
-        </article>
-
-        <article className="bento-card rounded-2xl p-4 space-y-2.5">
-          <span className="w-9 h-9 rounded-xl sub-tile flex items-center justify-center" style={{ color: 'var(--ink-primary)' }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
-              <circle cx="5" cy="19" r="1" />
-            </svg>
-          </span>
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
-            Podcast Nhớ Đoạn Nghe
-          </h2>
-          <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-            Gom các tập yêu thích vào chung danh sách và tự động phát tiếp đúng phút đang nghe dở.
-          </p>
-        </article>
-
-        <article className="bento-card rounded-2xl p-4 space-y-2.5">
-          <span className="w-9 h-9 rounded-xl sub-tile flex items-center justify-center" style={{ color: 'var(--ink-primary)' }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M12 2v20M6 7v10M18 7v10" />
-            </svg>
-          </span>
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
-            Trộn Âm Thanh Nền
-          </h2>
-          <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-            Tự phối tiếng mưa rơi, không khí quán cafe và nhạc nền êm dịu theo sở thích riêng.
-          </p>
-        </article>
-
-        <article className="bento-card rounded-2xl p-4 space-y-2.5">
-          <span className="w-9 h-9 rounded-xl gold-pill flex items-center justify-center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-          </span>
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
-            Đồng Hồ Tập Trung
-          </h2>
-          <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-            Nhắc giờ 25 hoặc 50 phút, tự nhỏ dần khi đi ngủ và lưu thói quen mỗi ngày.
-          </p>
-        </article>
+        {CAPABILITIES.map((item, idx) => (
+          <motion.article
+            key={item.title}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, delay: 0.08 + staggerDelay(idx), ease: EASE_CALM }}
+            className="bento-card bento-interactive rounded-2xl p-4 space-y-2.5"
+          >
+            <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${item.badgeClass}`} style={item.badgeStyle}>
+              {item.icon}
+            </span>
+            <h2 className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
+              {item.title}
+            </h2>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+              {item.desc}
+            </p>
+          </motion.article>
+        ))}
       </div>
 
       {/* Layer 3: Compact Footer Strip */}

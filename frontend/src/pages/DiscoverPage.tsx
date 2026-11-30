@@ -1,9 +1,11 @@
+import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getFriendlyErrorMessage, isAbortError } from '../api/errors'
 import { fetchDiscoverStations, fetchPublicEpisodes } from '../api/publicApi'
 import type { EpisodeResponse, PageResponse, StationSummaryResponse } from '../api/types'
 import { useAudio } from '../audio/AudioProvider'
+import { EASE_CALM, SPRING_PILL, staggerDelay } from '../motion/presets'
 import { formatSeconds, tagLabel } from '../utils/format'
 
 const CATEGORY_OPTIONS = [
@@ -35,7 +37,6 @@ export function DiscoverPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [retryTick, setRetryTick] = useState<number>(0)
 
-  // Debounce search input by 300ms
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedQuery(searchInput.trim())
@@ -44,7 +45,6 @@ export function DiscoverPage() {
     return () => window.clearTimeout(timer)
   }, [searchInput])
 
-  // Fetch stations + episodes from real Backend with AbortController
   useEffect(() => {
     const controller = new AbortController()
     setIsLoading(true)
@@ -130,21 +130,25 @@ export function DiscoverPage() {
                     setCategory(cat.id)
                     setStationPage(0)
                   }}
-                  className={`tactile cursor-pointer focus-ring rounded-full px-3.5 h-9 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap ${
-                    active ? 'charcoal-pill' : ''
-                  }`}
-                  style={
-                    active
-                      ? undefined
-                      : {
-                          background: 'var(--card-bg)',
-                          border: '1px solid var(--border-soft)',
-                          color: 'var(--ink-secondary)',
-                        }
-                  }
+                  className="relative tactile cursor-pointer focus-ring rounded-full px-3.5 h-9 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                  style={{
+                    background: active ? 'transparent' : 'var(--card-bg)',
+                    border: active ? '1px solid transparent' : '1px solid var(--border-soft)',
+                    color: active ? 'var(--ink-on-dark)' : 'var(--ink-secondary)',
+                  }}
                 >
-                  {active && <span className="w-2 h-2 rounded-full" style={{ background: 'var(--gold-accent)' }} />}
-                  {cat.label}
+                  {active && (
+                    <motion.span
+                      layoutId="discover-category-pill"
+                      transition={SPRING_PILL}
+                      className="absolute inset-0 rounded-full"
+                      style={{ background: 'var(--dark-pill)' }}
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {active && <span className="w-2 h-2 rounded-full" style={{ background: 'var(--gold-accent)' }} />}
+                    {cat.label}
+                  </span>
                 </button>
               )
             })}
@@ -174,12 +178,15 @@ export function DiscoverPage() {
               Không tìm thấy kênh nào khớp từ khóa hiện tại.
             </div>
           ) : (
-            stations.map((st) => {
+            stations.map((st, idx) => {
               const active = nowPlayingKind === 'station' && st.slug === activeStation?.slug
               return (
-                <article
+                <motion.article
                   key={st.id}
-                  className="sub-tile rounded-2xl p-4 flex flex-col justify-between gap-3"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.24, delay: staggerDelay(idx), ease: EASE_CALM }}
+                  className="sub-tile bento-interactive rounded-2xl p-4 flex flex-col justify-between gap-3"
                   style={active ? { borderColor: 'var(--gold-accent)' } : undefined}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -218,7 +225,7 @@ export function DiscoverPage() {
                       Nghe
                     </button>
                   </div>
-                </article>
+                </motion.article>
               )
             })
           )}
@@ -272,7 +279,7 @@ export function DiscoverPage() {
               {isLoading ? 'Đang tải danh sách tập Podcast...' : 'Không tìm thấy tập podcast phù hợp.'}
             </div>
           ) : (
-            episodes.map((ep) => {
+            episodes.map((ep, idx) => {
               const progress = episodeProgress[ep.id]
               const pos = getEpisodePosition(ep.id)
               const statusText =
@@ -282,14 +289,17 @@ export function DiscoverPage() {
                     ? 'Nghe tiếp'
                     : 'Bắt đầu nghe'
               return (
-                <button
+                <motion.button
                   key={ep.id}
                   type="button"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.24, delay: staggerDelay(idx), ease: EASE_CALM }}
                   onClick={() => {
                     playEpisode(ep, true)
                     navigate('/studio')
                   }}
-                  className="sub-tile tactile cursor-pointer focus-ring text-left rounded-2xl p-3.5 flex items-center justify-between gap-3"
+                  className="sub-tile bento-interactive cursor-pointer focus-ring text-left rounded-2xl p-3.5 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="text-sm font-semibold truncate" style={{ color: 'var(--ink-primary)' }}>
@@ -302,7 +312,7 @@ export function DiscoverPage() {
                   <span className="charcoal-pill rounded-full px-2.5 py-1 text-xs font-mono shrink-0">
                     {formatSeconds(pos > 0 ? pos : ep.durationSeconds ?? 0)}
                   </span>
-                </button>
+                </motion.button>
               )
             })
           )}
