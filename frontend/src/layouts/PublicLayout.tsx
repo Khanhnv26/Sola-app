@@ -14,7 +14,7 @@ export function PublicLayout() {
   return (
     <div
       data-theme={theme}
-      className="relative overflow-x-hidden w-full max-w-full min-h-[100dvh] flex flex-col"
+      className="relative overflow-x-clip w-full max-w-full min-h-[100dvh] flex flex-col"
     >
       <AmbientOrbs />
 

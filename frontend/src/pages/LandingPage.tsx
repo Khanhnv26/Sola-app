@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useAudio } from '../audio/AudioProvider'
 import { WaveCanvas } from '../components/WaveCanvas'
 import { EASE_CALM, staggerDelay } from '../motion/presets'
-import { tagLabel } from '../utils/format'
+import { getHealthDisplay, tagLabel } from '../utils/format'
 
 const CAPABILITIES = [
   {
@@ -63,6 +63,7 @@ export function LandingPage() {
     reloadInitialData,
     featuredStations,
     activeStation,
+    activeStationDetail,
     ambientLayers,
     isPlaying,
     togglePlay,
@@ -70,6 +71,11 @@ export function LandingPage() {
   } = useAudio()
 
   const stageStation = activeStation ?? featuredStations[0] ?? null
+  const stageHealth = getHealthDisplay(
+    activeStationDetail?.slug === stageStation?.slug
+      ? activeStationDetail?.sources?.[0]?.healthStatus
+      : null
+  )
   const quickCards = featuredStations
     .filter((s) => s.slug !== stageStation?.slug)
     .slice(0, 2)
@@ -193,10 +199,10 @@ export function LandingPage() {
                 className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full"
                 style={{ background: 'rgba(255,255,255,0.12)' }}
               >
-                <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: stageHealth.dotColor }} />
                 Đài phát tuyển chọn
               </span>
-              <span className="gold-pill rounded-full px-2.5 py-0.5 text-xs font-semibold">Ổn định</span>
+              <span className="gold-pill rounded-full px-2.5 py-0.5 text-xs font-semibold">{stageHealth.label}</span>
             </div>
 
             <motion.div

@@ -31,7 +31,14 @@ const PAGE_META: Record<string, { title: string; sub: string }> = {
 
 export function AppShellLayout() {
   const { theme } = useTheme()
-  const { role } = useAuth()
+  const { role, displayName } = useAuth()
+  const avatarInitial = role === 'GUEST' ? 'K' : (displayName.trim().charAt(0).toUpperCase() || 'U')
+  const roleLabel =
+    role === 'GUEST'
+      ? 'Khách nghe thử'
+      : role === 'ADMIN'
+        ? 'Quản trị viên'
+        : `${displayName} · Thành viên`
   const {
     activeStation,
     activeEpisode,
@@ -115,14 +122,17 @@ export function AppShellLayout() {
   return (
     <div
       data-theme={theme}
-      className="relative overflow-x-hidden w-full max-w-full min-h-[100dvh] flex flex-col"
+      className="relative overflow-x-clip w-full max-w-full min-h-[100dvh] flex flex-col"
     >
       <AmbientOrbs />
 
       <div className="relative z-10 w-full min-h-[100dvh]">
         <div className="app-shell w-full min-h-[100dvh] px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col lg:flex-row gap-4 sm:gap-5">
           {/* LEFT VERTICAL LIQUID GLASS ICON RAIL */}
-          <aside aria-label="Điều hướng ứng dụng" className="flex lg:flex-col items-center justify-between gap-3 shrink-0 relative">
+          <aside
+            aria-label="Điều hướng ứng dụng"
+            className="flex lg:flex-col items-center justify-between gap-3 shrink-0 relative lg:sticky lg:top-5 lg:h-[calc(100dvh-40px)]"
+          >
             <div className="flex lg:flex-col items-center gap-3">
               <Link
                 to="/"
@@ -167,8 +177,40 @@ export function AppShellLayout() {
                     )
                   })}
               </nav>
+            </div>
 
-              <div className="liquid-chrome rounded-full p-1.5 hidden sm:flex lg:flex-col items-center gap-1.5">
+            {/* Bottom Unified Utility Pill: Quick Play + Zen + Account */}
+            <div className="relative">
+              <div className="liquid-chrome rounded-full p-1.5 flex lg:flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => togglePlay()}
+                  aria-label={isPlaying ? 'Tạm dừng nhanh' : 'Phát nhanh'}
+                  title={isPlaying ? 'Tạm dừng nhạc' : 'Bật nhạc nhanh'}
+                  className="relative tactile focus-ring cursor-pointer w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+                  style={{
+                    background: isPlaying ? 'var(--dark-pill)' : 'transparent',
+                    color: isPlaying ? 'var(--gold-accent)' : 'var(--ink-secondary)',
+                  }}
+                >
+                  {isPlaying ? (
+                    <>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="4" width="4" height="16" rx="1" />
+                        <rect x="14" y="4" width="4" height="16" rx="1" />
+                      </svg>
+                      <span
+                        className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
+                        style={{ background: 'var(--status-ok)' }}
+                      />
+                    </>
+                  ) : (
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polygon points="6 3 20 12 6 21 6 3" />
+                    </svg>
+                  )}
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setZenOpen(true)}
@@ -181,12 +223,13 @@ export function AppShellLayout() {
                     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                   </svg>
                 </button>
-              </div>
-            </div>
 
-            {/* Bottom Avatar & Guest Account Popover */}
-            <div className="relative">
-              <div className="liquid-chrome rounded-full p-1.5 flex lg:flex-col items-center">
+                <span
+                  aria-hidden="true"
+                  className="w-px h-5 lg:w-5 lg:h-px mx-0.5 lg:my-0.5 shrink-0"
+                  style={{ background: 'var(--border-soft)' }}
+                />
+
                 <button
                   type="button"
                   onClick={(e) => {
@@ -194,11 +237,29 @@ export function AppShellLayout() {
                     setPopoverOpen((prev) => !prev)
                   }}
                   aria-label="Menu tài khoản"
-                  title="Khách nghe thử"
-                  className="tactile focus-ring cursor-pointer w-10 h-10 rounded-full flex items-center justify-center font-semibold text-xs"
-                  style={{ background: 'var(--gold-soft-bg)', color: 'var(--gold-text)' }}
+                  title={roleLabel}
+                  className="relative tactile focus-ring cursor-pointer w-10 h-10 rounded-full flex items-center justify-center font-semibold text-xs"
+                  style={{
+                    background: 'var(--gold-soft-bg)',
+                    color: 'var(--gold-text)',
+                    border: '1.5px solid rgba(245, 196, 40, 0.45)',
+                  }}
                 >
-                  K
+                  {role === 'GUEST' ? (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  ) : (
+                    avatarInitial
+                  )}
+                  <span
+                    className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2"
+                    style={{
+                      background: role === 'GUEST' ? 'var(--gold-accent)' : 'var(--status-ok)',
+                      borderColor: 'var(--card-bg)',
+                    }}
+                  />
                 </button>
               </div>
 
@@ -209,10 +270,10 @@ export function AppShellLayout() {
                     animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: EASE_CALM } }}
                     exit={{ opacity: 0, scale: 0.94, y: 4, transition: { duration: 0.12, ease: EASE_EXIT } }}
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute right-0 lg:right-auto lg:left-14 bottom-12 lg:bottom-0 w-56 bento-card rounded-2xl p-2.5 space-y-1.5 z-50"
+                    className="absolute top-14 right-0 lg:top-auto lg:bottom-0 lg:left-14 lg:right-auto w-56 bento-card rounded-2xl p-2.5 space-y-1.5 z-50"
                   >
                     <div className="px-2 py-1 text-xs font-semibold" style={{ color: 'var(--ink-primary)' }}>
-                      Khách nghe thử
+                      {roleLabel}
                     </div>
                     <p className="px-2 text-xs leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
                       Cấu hình âm lượng và đoạn nghe dở đang lưu tự động trên trình duyệt.

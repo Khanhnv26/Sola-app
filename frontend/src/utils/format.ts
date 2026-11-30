@@ -16,6 +16,23 @@ export function tagLabel(moodTag: string): string {
   return MOOD_TAG_LABELS[moodTag] ?? moodTag
 }
 
+export interface HealthDisplay {
+  label: string
+  dotColor: string
+}
+
+const HEALTH_DISPLAY_MAP: Record<string, HealthDisplay> = {
+  HEALTHY: { label: 'Ổn định', dotColor: '#10B981' },
+  DEGRADED: { label: 'Chập chờn', dotColor: '#EA580C' },
+  DOWN: { label: 'Đang gián đoạn', dotColor: '#F43F5E' },
+  UNKNOWN: { label: 'Sẵn sàng', dotColor: '#FACC15' },
+}
+
+export function getHealthDisplay(healthStatus?: string | null): HealthDisplay {
+  if (!healthStatus) return HEALTH_DISPLAY_MAP.UNKNOWN
+  return HEALTH_DISPLAY_MAP[healthStatus] ?? HEALTH_DISPLAY_MAP.UNKNOWN
+}
+
 export function getTodayIsoDate(): string {
   const now = new Date()
   const year = now.getFullYear()

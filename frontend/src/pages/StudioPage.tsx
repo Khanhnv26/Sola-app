@@ -2,9 +2,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useAudio } from '../audio/AudioProvider'
+import { useAuth } from '../auth/AuthContext'
 import { WaveCanvas } from '../components/WaveCanvas'
 import { EASE_CALM, EASE_EXIT, SPRING_PILL } from '../motion/presets'
-import { formatSeconds, getTodayIsoDate, tagLabel } from '../utils/format'
+import { formatSeconds, getHealthDisplay, getTodayIsoDate, tagLabel } from '../utils/format'
 
 const WEEKDAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
@@ -33,6 +34,7 @@ function getCurrentWeekCalendar() {
 }
 
 export function StudioPage() {
+  const { displayName } = useAuth()
   const {
     isLoading,
     loadError,
@@ -40,6 +42,7 @@ export function StudioPage() {
     featuredStations,
     recentEpisodes,
     activeStation,
+    activeStationDetail,
     activeEpisode,
     nowPlayingKind,
     isPlaying,
@@ -77,6 +80,10 @@ export function StudioPage() {
     : activeStation?.description ?? 'Không gian tập trung cùng âm thanh dịu nhẹ.'
 
   const bottomEpisodes = recentEpisodes.slice(0, 2)
+  const sleepMinutes = activeStationDetail?.defaultSleepMinutes ?? 30
+  const stationHealth = getHealthDisplay(
+    isEp ? 'HEALTHY' : activeStationDetail?.sources?.[0]?.healthStatus
+  )
 
   return (
     <section className="min-h-[calc(100dvh-100px)] flex flex-col gap-4 pb-6">
@@ -99,7 +106,7 @@ export function StudioPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-xl sm:text-2xl font-semibold tracking-tight" style={{ color: 'var(--ink-primary)' }}>
-                Xin chào, Bạn
+                Xin chào, {displayName}
               </h2>
               <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
                 Hôm nay bạn muốn tập trung cùng kênh nào?
@@ -346,7 +353,7 @@ export function StudioPage() {
                       />
                       {isPlaying ? 'ĐANG PHÁT' : 'SẴN SÀNG'}
                     </span>
-                    <span className="opacity-80">Tín hiệu tốt</span>
+                    <span className="opacity-80">{stationHealth.label}</span>
                   </div>
                   <WaveCanvas isPlaying={isPlaying} bars={36} forceGold className="w-full h-16 block" ariaLabel="Sóng âm đài phát" />
                 </div>
@@ -373,11 +380,11 @@ export function StudioPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => startSleepTimer(30)}
+                    onClick={() => startSleepTimer(sleepMinutes)}
                     className="sub-tile tactile cursor-pointer focus-ring rounded-xl px-3 py-2 text-xs font-medium text-left hover:opacity-85"
                     style={{ color: 'var(--ink-primary)' }}
                   >
-                    Hẹn tắt êm (30p)
+                    Hẹn tắt êm ({sleepMinutes}p)
                   </button>
                 </div>
               </div>
