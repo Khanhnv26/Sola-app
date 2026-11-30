@@ -105,6 +105,25 @@
   outline-offset: 2px;
 }
 
+input[type="range"].mini-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-soft);
+  cursor: pointer;
+}
+
+input[type="range"].mini-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--gold-accent);
+  border: 2px solid var(--dark-pill);
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .liquid-chrome {
     background: var(--card-bg) !important;
