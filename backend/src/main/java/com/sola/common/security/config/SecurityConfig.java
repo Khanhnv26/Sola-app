@@ -3,9 +3,7 @@ package com.sola.common.security.config;
 import com.sola.common.security.filter.JwtAuthenticationFilter;
 import com.sola.common.security.handler.RestAccessDeniedHandler;
 import com.sola.common.security.handler.RestAuthenticationEntryPoint;
-import com.sola.common.security.properties.JwtProperties;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -24,7 +22,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @EnableMethodSecurity
 @RequiredArgsConstructor
-@EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
